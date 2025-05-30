@@ -1,234 +1,121 @@
-# 🔐 Face Auth App – Application mobile d'authentification par reconnaissance faciale
+# 📸 Face Auth App – Application mobile d'authentification par reconnaissance faciale
 
-**Face Auth App** est une application mobile développée avec **Flutter et Dart** dans le cadre d'un TP de développement mobile.
+Face Auth App est une application mobile permettant de créer un compte et de s'authentifier par e-mail ou par reconnaissance faciale. Le projet a été développé avec Flutter, Dart, Supabase et Face++, dans le but de proposer une authentification simple et intuitive.
 
-Elle permet aux utilisateurs de créer un compte et de s'authentifier de deux manières :
-- Par adresse e-mail et mot de passe.
-- Par reconnaissance faciale à l'aide de la caméra du smartphone.
-
-Lors de l'inscription, l'utilisateur prend un selfie qui est enregistré comme image de référence. Cette image est ensuite utilisée pour comparer le visage lors d'une tentative de vérification faciale.
-
-L'application utilise **Supabase** comme backend et **Face++** comme service de comparaison faciale.
-
----
+L'application intègre l'inscription avec selfie, la connexion classique, la vérification faciale et la gestion des sessions.
 
 ## ✨ Fonctionnalités principales
 
 ### 👤 Inscription
+- Création d'un compte (prénom, nom, date de naissance, e-mail et mot de passe).
+- Capture d'un selfie utilisé comme photo de référence.
+- Enregistrement de la photo dans Supabase Storage.
 
-- Création d'un compte utilisateur.
-- Saisie du prénom, nom, date de naissance, e-mail et mot de passe.
-- Capture d'un selfie à l'aide de la caméra.
-- Enregistrement des informations utilisateur dans Supabase.
-- Stockage de la photo de référence dans Supabase Storage.
+### 🔑 Connexion classique
+- Authentification par e-mail et mot de passe avec Supabase Auth.
+- Messages de succès et d'erreur.
+- Gestion des sessions et déconnexion.
 
-### 🔑 Authentification classique
-
-- Connexion avec e-mail et mot de passe.
-- Vérification des identifiants via Supabase Auth.
-- Gestion des sessions utilisateur.
-- Affichage des messages de succès et d'erreur.
-
-### 📸 Authentification par reconnaissance faciale
-
-- Accès à la caméra du smartphone.
-- Capture d'une nouvelle photo du visage.
-- Récupération de la photo de référence.
-- Comparaison des deux images via l'API Face++.
-- Calcul d'un score de confiance compris entre 0 et 100.
-- Seuil de correspondance fixé à 80.
+### 🧑 Reconnaissance faciale
+- Capture d'une nouvelle photo avec la caméra.
+- Comparaison avec la photo de référence via l'API Face++.
+- Score de confiance de 0 à 100, avec un seuil de correspondance de 80.
 - Retour sonore en cas de succès ou d'échec.
 
-### 🚪 Gestion des sessions
-
-- Redirection vers l'écran d'accueil après authentification.
-- Affichage d'une page après connexion.
-- Possibilité de se déconnecter.
-
----
+## 🔐 Sécurité
+- Gestion des comptes et des mots de passe par Supabase Auth.
+- Demande d'autorisation avant l'accès à la caméra.
+- Limite actuelle : les clés Face++ doivent être déplacées vers un backend (par exemple une Supabase Edge Function) avant toute mise en production.
 
 ## 🛠️ Technologies utilisées
 
 | Technologie | Utilisation |
 |---|---|
-| Flutter | Framework de développement mobile |
+| Flutter | Framework mobile (Android et iOS) |
 | Dart | Langage de programmation |
 | Material 3 | Interface utilisateur |
-| Supabase | Backend et authentification |
-| Supabase Auth | Gestion des comptes utilisateurs |
+| Supabase Auth | Authentification |
 | Supabase Storage | Stockage des photos |
 | Face++ API | Comparaison des visages |
-| HTTP | Communication avec l'API REST |
+| HTTP | Appels à l'API |
 | image_picker | Capture des images |
 | permission_handler | Gestion des permissions |
 | just_audio | Sons de succès et d'échec |
 | google_fonts | Police Inter |
-| flutter_svg | Affichage des ressources SVG |
-
-**Plateformes ciblées :** Android et iOS.
-
----
-
-## 🏗️ Architecture du projet
-
-Le code source est organisé dans le dossier `lib/` selon une architecture séparant les écrans, les services et les composants.
-
-```text
-mob_dev_tp2/
-│
-├── lib/
-│   │
-│   ├── main.dart
-│   ├── supabase.dart
-│   │
-│   ├── screens/
-│   │   ├── sign_in.dart
-│   │   ├── sign_up.dart
-│   │   ├── face_login_screen.dart
-│   │   └── log_out.dart
-│   │
-│   ├── service/
-│   │   ├── upload_service.dart
-│   │   └── face_compare_service.dart
-│   │
-│   └── components/
-│       ├── button_widget.dart
-│       └── social_button.dart
-│
-├── assets/
-│   └── images/
-│   └── sounds/
-│
-├── android/
-├── ios/
-│
-├── pubspec.yaml
-├── pubspec.lock
-└── README.md
-```
-
-### Rôle des principaux fichiers
-
-| Fichier | Description |
-|---|---|
-| `main.dart` | Initialisation de Supabase et lancement de l'application |
-| `supabase.dart` | Configuration et initialisation du client Supabase |
-| `sign_in.dart` | Écran de connexion classique |
-| `sign_up.dart` | Écran d'inscription et capture du visage |
-| `face_login_screen.dart` | Vérification faciale |
-| `log_out.dart` | Écran après connexion et déconnexion |
-| `upload_service.dart` | Téléversement des photos vers Supabase Storage |
-| `face_compare_service.dart` | Communication avec l'API Face++ et comparaison des visages |
-| `components/` | Composants graphiques réutilisables |
-
----
-
-## ⚙️ Fonctionnement de l'application
-
-### 1. Inscription
-
-1. L'utilisateur remplit le formulaire d'inscription.
-2. Il prend un selfie avec la caméra.
-3. L'application crée un compte via Supabase Auth.
-4. La photo est envoyée dans le bucket `faces` de Supabase Storage.
-5. Les informations personnelles et l'URL de la photo sont enregistrées dans les métadonnées de l'utilisateur.
-6. L'utilisateur est redirigé vers l'écran de connexion.
-
-### 2. Connexion par e-mail et mot de passe
-
-1. L'utilisateur saisit son adresse e-mail et son mot de passe.
-2. L'application utilise `signInWithPassword()` de Supabase.
-3. Si l'authentification réussit, l'utilisateur accède à l'écran principal.
-4. En cas d'erreur, un message d'information est affiché.
-
-### 3. Connexion par reconnaissance faciale
-
-1. L'application demande l'autorisation d'utiliser la caméra.
-2. L'utilisateur prend une nouvelle photo de son visage.
-3. L'application récupère la photo de référence enregistrée.
-4. Les deux images sont envoyées à l'API Face++ pour comparaison.
-5. Face++ retourne un score de confiance compris entre 0 et 100.
-6. Si le score est supérieur ou égal à 80, l'application affiche un message de succès.
-7. Sinon, un message d'échec est affiché.
-
----
+| flutter_svg | Images SVG |
 
 ## 🗄️ Backend et stockage
 
-Le projet utilise **Supabase** pour gérer les données et les fonctionnalités backend.
+| Élément | Description |
+|---|---|
+| Comptes utilisateurs | Gérés par Supabase Auth |
+| Métadonnées | Informations personnelles et URL de la photo |
+| Bucket `faces` | Photos de référence |
 
-Ses principales responsabilités sont :
+## 📁 Architecture du projet
 
-- Authentification des utilisateurs.
-- Création et gestion des comptes.
-- Gestion des sessions.
-- Stockage des images de référence.
-- Conservation des métadonnées utilisateur.
-
-Le bucket utilisé pour les photos de référence est nommé `faces`.
-
----
+```
+mob_dev_tp2/
+│
+├── lib/
+│   ├── screens/
+│   │   ├── sign_in.dart            # Connexion
+│   │   ├── sign_up.dart            # Inscription et selfie
+│   │   ├── face_login_screen.dart  # Vérification faciale
+│   │   └── log_out.dart            # Accueil et déconnexion
+│   ├── service/
+│   │   ├── upload_service.dart       # Envoi des photos
+│   │   └── face_compare_service.dart # API Face++
+│   ├── components/
+│   │   ├── button_widget.dart
+│   │   └── social_button.dart
+│   ├── main.dart
+│   └── supabase.dart
+│
+├── assets/
+│   ├── images/
+│   └── sounds/
+├── android/
+├── ios/
+├── pubspec.yaml
+└── README.md
+```
 
 ## 🚀 Installation et exécution
 
 ### 1. Prérequis
-
-Avant de lancer le projet, installer :
-
-- Flutter SDK.
-- Dart SDK (inclus avec Flutter).
+- Flutter SDK (Dart inclus).
 - Android Studio ou Visual Studio Code.
-- Un émulateur Android ou un smartphone.
-- Un compte Supabase.
-- Un compte Face++ avec les identifiants API nécessaires.
+- Un émulateur ou un smartphone.
+- Un compte Supabase et un compte Face++.
 
 ### 2. Cloner le projet
-
 ```bash
 git clone https://github.com/amirachetouh/App-mobile-Authentification-par-reconnaissance-faciale.git
-```
-
-Accéder au dossier :
-
-```bash
-cd mob_dev_tp2
+cd App-mobile-Authentification-par-reconnaissance-faciale
 ```
 
 ### 3. Installer les dépendances
-
 ```bash
 flutter pub get
 ```
 
 ### 4. Configurer Supabase et Face++
+Renseigner les identifiants Supabase et Face++, et créer le bucket `faces`. Ne jamais publier de clés secrètes dans le dépôt.
 
-Configurer les informations nécessaires à la connexion Supabase et à l'utilisation de Face++.
-
-**Attention :** les clés secrètes Face++ doivent être déplacées vers un backend sécurisé (par exemple une Supabase Edge Function) avant toute utilisation en production. Ne pas les stocker dans le code source public.
-
-### 5. Vérifier l'environnement Flutter
-
+### 5. Lancer l'application
 ```bash
 flutter doctor
-```
-
-### 6. Lancer l'application
-
-Connecter un smartphone ou démarrer un émulateur, puis exécuter :
-
-```bash
 flutter run
 ```
 
----
-
 ## 📊 État du projet
+- ✅ Inscription avec selfie.
+- ✅ Connexion par e-mail et mot de passe.
+- ✅ Reconnaissance faciale.
+- ✅ Gestion des sessions.
 
-**Objectif pédagogique :** démontrer l'intégration de Flutter, d'une caméra mobile, d'un backend Supabase et d'une API de reconnaissance faciale dans un parcours d'authentification.
-
-Le projet présente un prototype fonctionnel dans son architecture et ses fonctionnalités prévues. 
-
----
+**État actuel :** prototype pédagogique, non destiné à la production.
 
 ## 👩‍💻 Auteur
 
@@ -236,8 +123,4 @@ Le projet présente un prototype fonctionnel dans son architecture et ses foncti
 
 Projet réalisé dans le cadre du TP Développement mobile.
 
-**Technologies principales :** Flutter • Dart • Supabase • Face++
-
----
-
-⭐ Merci de consulter le projet **Face Auth App** !
+⭐ Merci de consulter mon projet Face Auth App !
